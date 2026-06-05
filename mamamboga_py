@@ -1,0 +1,108 @@
+import csv
+import os
+
+#Loads sales from the csv file .
+def load_sales(filename = "mamamboga.csv"):
+    
+    if not filename:
+        print("Filename is required.Creating  a file with a name 'mamamboga.csv'")
+    
+    if os.path.exists(filename):
+        print("File Exists")
+        with open(filename,'r') as f:
+            reader =csv.reader(f)
+            next(reader)
+            data= list(reader)
+            
+        
+        
+        if not data:
+            print("no sales recorded yet")
+            return[]
+        
+        return data
+    else:
+        print("File doesn't exist")
+        with open(filename,'w', newline ='') as f:
+            filename = "mamamboga.csv"
+            writer= csv.writer(f)
+            writer .writerow(['date', 'Item name', 'Quantity', 'Price per Item (Ksh)'])
+        return[]
+    
+
+#Adds new sale o the csv file
+def add_sale(filename):
+    item_name = input("item name:")
+    quantity = float(input("quantity:"))
+    price_per_item = float(input("price per item (Ksh):"))
+    revenue = quantity*price_per_item
+    print(f"Sales recorded: {item_name} - Quantity: {quantity}, Price per Item: {price_per_item} Ksh, Revenue: {revenue} Ksh")
+    
+    with open(filename,'a', newline ='') as f:
+        writer = csv.writer(f)
+        writer.writerow([item_name, quantity, price_per_item])
+        
+ #Generates a daily summary of sales and calculates total revenue.       
+def daily_summary(filename): 
+    sales_data = load_sales(filename)
+    total_revenue = 0
+    for sale in sales_data:
+        quantity = float(sale[1])
+        price_per_item = float(sale[2])
+        revenue = quantity * price_per_item
+        total_revenue += revenue
+        
+    print(f"Total Revenue for the day: {total_revenue} Ksh")
+    
+#Identifies the item with the highest revenue and displays its name and revenue.  
+def highest_revenue_item(filename):
+    daily_summary = {}
+    
+    if not os.path.exists(filename):
+        print("File doesn't exist. Please add sales first.")
+        return
+    with open(filename,'r') as f:
+        reader = csv.reader(f)
+        next(reader)
+        for row in reader:
+            item_name = row[0]
+            quantity = float(row[1])
+            price_per_item = float(row[2])
+            revenue = quantity * price_per_item
+            
+            if item_name in daily_summary:
+                daily_summary[item_name] += revenue
+            else:
+                daily_summary[item_name] = revenue
+    
+    if daily_summary:
+        highest_item = max(daily_summary, key=daily_summary.get)
+        print(f"Highest Revenue Item: {highest_item} with Revenue: {daily_summary[highest_item]} Ksh")
+    else:
+        print("No sales data available.")
+    
+def main():
+    filename = "mamamboga.csv"
+    
+    while True:
+        print("\n--- MENU ---")
+        print("1. Add Sale")
+        print("2. View Daily Summary")
+        print("3. View Highest Revenue Item")
+        print("4. Exit")
+        choice = input("Enter your choice: ")
+        
+        if choice == "1":
+            add_sale(filename)
+        elif choice == "2":
+            daily_summary(filename)
+        elif choice == "3":
+            highest_revenue_item(filename)
+        elif choice == "4":
+            print("Exiting...")
+            break
+        else:
+            print("Invalid choice. Please try again.")
+            
+if __name__== "__main__":
+        main()
